@@ -1,88 +1,113 @@
 # PIXEL × PANEL
+### THE STORIES YOU WATCH. THE WORLDS YOU READ.
 
-### Your stories. Your collection. Your universe.
+<p align="center">
+  <i>A personal archive for anime & manga enthusiasts.</i>
+</p>
 
-A personal space for anime and manga enthusiasts. Discover new stories, organise your watchlists and reading lists, explore different genres, and keep track of everything you watch and read.
+<p align="center">
+  <img src="https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-white?style=flat-square&labelColor=111111&color=555555" />
+  <img src="https://img.shields.io/badge/FOCUS-ANIME%20%26%20MANGA-white?style=flat-square&labelColor=111111&color=555555" />
+  <img src="https://img.shields.io/badge/BUILT%20WITH-PASSION-white?style=flat-square&labelColor=111111&color=555555" />
+</p>
 
 ---
 
-## About
 
-**Pixel × Panel** is an anime and manga tracking platform built to bring your entire otaku library into one place.
+## 01 — THE CONCEPT
 
-Whether you're following an ongoing anime, catching up on manga chapters, or looking for your next favourite series, Pixel × Panel helps you keep everything organised.
+Stories are more than something you watch or read. They are worlds you explore, characters you remember, and moments you revisit.
+**Pixel × Panel** is a personal anime and manga archive designed to bring your entire collection together.
+Discover something new. Keep track of what you're watching. Remember where you stopped reading. Build a library that reflects your taste.
+One space. Every story.
 
-## Features
+## 02 — WHAT'S INSIDE
 
-- **Discover** — Explore anime and manga across different genres.
-- **Watchlist** — Keep track of anime you want to watch.
-- **Reading List** — Organise manga you want to read.
-- **Progress Tracking** — Track your watching and reading progress.
-- **Personal Library** — Keep your favourite stories organised in one place.
-- **Clean Experience** — A visually immersive interface designed for everyday use.
+| FEATURE | DESCRIPTION |
+|:---|:---|
+| DISCOVER | Explore anime and manga worth experiencing. |
+| WATCHLIST | Organise your upcoming and ongoing anime. |
+| READING LIST | Keep your manga collection organised. |
+| TRACKER | Monitor your watching and reading progress. |
+| LIBRARY | Keep your favourite titles within reach. |
+| GENRES | Find your next story through different genres. |
 
-## Screenshots
+## 03 — THE EXPERIENCE
 
-<!-- Add project screenshots here -->
+> Not another list. A personal archive of every world you've visited.
 
-## Tech Stack
+- A visually immersive interface.
+- Thoughtful layouts and intuitive navigation.
+- Organised anime and manga collections.
+- A streamlined experience for tracking progress.
 
-<!-- Update this section with the technologies actually used -->
+## 04 — TECHNOLOGY
 
-- Frontend:
-- Styling:
-- Backend:
-- Database:
-- APIs:
+<!-- Replace with your actual stack -->
 
-## Getting Started
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=react,ts,tailwind,nodejs,postgres,git,github" />
+</p>
 
-Clone the repository:
+## 05 — GETTING STARTED
+
+### Clone the repository
 
 ```bash
 git clone https://github.com/RudranshCoder/pixel-x-panel.git
 ```
 
-Navigate to the project directory:
+### Enter the project
 
 ```bash
 cd pixel-x-panel
 ```
 
-Install dependencies:
+### Install dependencies
 
 ```bash
 npm install
 ```
 
-Start the development server:
+### Start development
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed in your terminal.
+## 06 — ROADMAP
 
-## Project Status
+- [x] Initial project setup
+- [x] Core visual direction
+- [ ] Anime discovery
+- [ ] Manga discovery
+- [ ] Personal watchlist
+- [ ] Reading progress tracker
+- [ ] Personalised library
+- [ ] Responsive refinements
 
-Pixel × Panel is an evolving personal project. Features and improvements are being developed as the project grows.
+## 07 — PREVIEW
 
-## Contributing
+<p align="center">
+  <i>Every panel has a story. Every pixel has a place.</i>
+</p>
 
-Suggestions, feedback, and contributions are welcome.
+<!-- Add screenshots of your application here -->
 
-## License
+## 08 — AUTHOR
 
-This project is currently available for personal and educational use. A formal license may be added later.
+<p align="center">
+  <b>RUDRANSH JAISWAL</b><br/>
+  Developer · Anime & Manga Enthusiast
+  <br/><br/>
+  <a href="https://github.com/RudranshCoder">GITHUB</a>
+</p>
 
 ---
 
-<div align="center">
-
-**PIXEL × PANEL**
-
-*One place for every story you watch and read.*
-
-Made with care by [Rudransh Jaiswal](https://github.com/RudranshCoder).
-
-</div>
+<p align="center">
+  <b>PIXEL × PANEL</b><br/>
+  <i>Keep every story close.</i>
+  <br/><br/>
+  © 2026 Pixel × Panel
+</p>
