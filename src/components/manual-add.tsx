@@ -18,11 +18,11 @@ type ReferencePayload = {
 };
 
 function totalLabel(type: MediaType) {
-  return type === "anime" ? "Total episodes" : type === "manga" ? "Total chapters" : "Total pages or chapters";
+  return type === "anime" ? "Total episodes" : type === "manga" || type === "manhua" ? "Total chapters" : "Total pages or chapters";
 }
 
-export function ManualAddDialog({ onOpenChange, onAdded }: { onOpenChange: (open: boolean) => void; onAdded: (title: string) => void }) {
-  const [type, setType] = useState<MediaType>("anime");
+export function ManualAddDialog({ onOpenChange, onAdded, initialType = "anime" }: { onOpenChange: (open: boolean) => void; onAdded: (title: string) => void; initialType?: MediaType }) {
+  const [type, setType] = useState<MediaType>(initialType);
   const [title, setTitle] = useState("");
   const [total, setTotal] = useState("12");
   const [seasons, setSeasons] = useState("");
@@ -42,14 +42,14 @@ export function ManualAddDialog({ onOpenChange, onAdded }: { onOpenChange: (open
 
   async function fetchReference() {
     const query = lookupTitle.trim() || title.trim();
-    if (!query) { setMessage("Enter a title to look up."); return; }
+    if (!query) { setMessage("Enter a title to look up"); return; }
     setFetching(true);
     setMessage("");
     try {
       const response = await fetch(`/api/reference?title=${encodeURIComponent(query)}&type=${type}`);
       const payload = await response.json() as { ok?: boolean; source?: string; reference?: ReferencePayload; error?: string };
       if (!response.ok || !payload.ok || !payload.reference) {
-        setMessage(payload.error ?? "No match found.");
+        setMessage(payload.error ?? "No match found");
         return;
       }
       const ref = payload.reference;
@@ -61,7 +61,7 @@ export function ManualAddDialog({ onOpenChange, onAdded }: { onOpenChange: (open
       if (ref.synopsis) setSynopsis(ref.synopsis);
       if (ref.year) setYear(String(ref.year));
       setMessage(payload.source === "anilist"
-        ? "Filled from AniList — the metadata source Senpwai uses."
+        ? "Filled from AniList — the metadata source Senpwai uses"
         : "Filled from the local catalog. The live lookup was unreachable.");
     } catch {
       setMessage("Could not reach the reference service. Try again or fill the fields by hand.");
@@ -88,7 +88,7 @@ export function ManualAddDialog({ onOpenChange, onAdded }: { onOpenChange: (open
       score: null,
       favorite: false,
       year: nextYear,
-      format: type === "anime" ? "TV series" : "Serial",
+      format: type === "anime" ? "TV series" : type === "manhwa" ? "Webtoon" : type === "manhua" ? "Full-color comic" : "Manga",
       genres,
       synopsis: synopsis.trim(),
       cover: cover.trim() || null,
@@ -110,7 +110,7 @@ export function ManualAddDialog({ onOpenChange, onAdded }: { onOpenChange: (open
       {message && <p className="notice" role="status">{message}</p>}
 
       <label className="field-label">Title<input name="title" value={title} onChange={event => setTitle(event.target.value)} required maxLength={100} autoFocus/></label>
-      <label className="field-label">Media type<select name="type" value={type} onChange={event => setType(event.target.value as MediaType)}><option value="anime">Anime</option><option value="manga">Manga</option><option value="manhwa">Manhwa</option></select></label>
+      <label className="field-label">Media type<select name="type" value={type} onChange={event => setType(event.target.value as MediaType)}><option value="anime">Anime</option><option value="manga">Manga</option><option value="manhwa">Manhwa</option><option value="manhua">Manhua</option></select></label>
       <label className="field-label">{totalLabel(type)}<input name="total" type="number" min={1} max={100000} value={total} onChange={event => setTotal(event.target.value)} required/></label>
       <label className="field-label">{seasonsLabel(type)}<input name="seasons" type="number" min={0} max={200} value={seasons} onChange={event => setSeasons(event.target.value)} placeholder="0"/></label>
       <label className="field-label">Release year<input name="year" type="number" min={1900} max={2200} value={year} onChange={event => setYear(event.target.value)} required/></label>
@@ -125,7 +125,7 @@ export function ManualAddDialog({ onOpenChange, onAdded }: { onOpenChange: (open
       </div>
 
       <label className="field-label">Synopsis<textarea value={synopsis} onChange={event => setSynopsis(event.target.value)} rows={3}/></label>
-      <p className="reference-note">Starts as planned with 0 {completedUnit === "episode" ? "episodes" : "chapters"} completed.</p>
+      <p className="reference-note">Starts as planned with 0 {completedUnit === "episode" ? "episodes" : "chapters"} completed</p>
       <Button variant="primary" type="submit" className="sheet-submit">Add title</Button>
     </form>
   </Dialog>;

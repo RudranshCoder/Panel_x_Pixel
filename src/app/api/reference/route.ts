@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const title = (params.get("title") ?? "").trim();
   const type = params.get("type") as MediaType | null;
-  const mediaType: MediaType = type === "manga" || type === "manhwa" ? type : "anime";
+  const mediaType: MediaType = type === "manga" || type === "manhwa" || type === "manhua" ? type : "anime";
   if (!title) return Response.json({ ok: false, error: "Enter a title to look up." }, { status: 400 });
   if (title.length > 120) return Response.json({ ok: false, error: "Title is too long." }, { status: 400 });
 

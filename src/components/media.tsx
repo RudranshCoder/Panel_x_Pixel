@@ -6,7 +6,7 @@ import type { Entry, Status } from "@/types/library";
 import { statusLabels, unit } from "@/types/library";
 import { newActivity, pushActivity, updateDemo, type DemoState } from "@/lib/demo-store";
 import { ArtworkScene } from "./artwork";
-import { ProgressDial, Rail, useStagger } from "./anime-motion";
+import { Counter, ProgressDial, Rail, useStagger } from "./anime-motion";
 import { Button, Dialog } from "./ui";
 
 export function changeEntry(id: string, changes: Partial<Entry>) {
@@ -41,16 +41,16 @@ export function MediaCard({ entry, index = 0 }: { entry: Entry; index?: number }
     <div className="card-frame">
       <Link href={`/title/${entry.id}`} className="card-poster" aria-label={`View ${entry.title}`}>
         <ArtworkScene art={entry.art} entryId={entry.id} poster cover={entry.cover}/>
-        <span className="card-num">{String(index + 1).padStart(2, "0")}</span>
-        <span className="card-open" aria-hidden="true"><ArrowUpRight size={17}/></span>
+        <span className="card-num">{index + 1}</span>
+        <span className="card-open" aria-hidden="true"><ArrowUpRight size={16} strokeWidth={1.5}/></span>
       </Link>
-      <button className={`card-fav ${entry.favorite ? "is-on" : ""}`} aria-label={`${entry.favorite ? "Remove from" : "Add to"} favorites`} aria-pressed={entry.favorite} onClick={() => changeEntry(entry.id, { favorite: !entry.favorite })}><Heart size={15} fill={entry.favorite ? "currentColor" : "none"}/></button>
+      <button className={`card-fav ${entry.favorite ? "is-on" : ""}`} aria-label={`${entry.favorite ? "Remove from" : "Add to"} favorites`} aria-pressed={entry.favorite} onClick={() => changeEntry(entry.id, { favorite: !entry.favorite })}><Heart size={16} strokeWidth={1.5} fill={entry.favorite ? "currentColor" : "none"}/></button>
     </div>
-    <div className="card-meta"><span>{entry.type} — {entry.year}</span>{entry.score !== null && <span className="card-score"><Star size={11} fill="currentColor"/> {entry.score}</span>}</div>
+    <div className="card-meta"><span>{entry.type} — {entry.year}</span>{entry.score !== null && <span className="card-score"><Star size={16} strokeWidth={1.5} fill="currentColor"/> {entry.score}</span>}</div>
     <Link className="card-title" href={`/title/${entry.id}`}>{entry.title}</Link>
     <div className="card-foot">
       <StatusBadge status={entry.status}/>
-      <span className="card-count">{entry.progress} / {entry.total} {unit(entry.type)}</span>
+      <span className="card-count"><Counter value={entry.progress}/> / {entry.total} {unit(entry.type)}</span>
       <ProgressDial value={percent} size={34} label={`Update progress for ${entry.title}`} onClick={() => setProgressOpen(true)}/>
     </div>
     <div className="card-bar"><Rail value={percent}/></div>
@@ -75,7 +75,7 @@ export function ProgressDialog({ entry, open, onOpenChange }: { entry: Entry; op
       <div className="stepper"><Button type="button" aria-label="Decrease progress" onClick={() => setValue(v => Math.max(0, (Number.isFinite(v) ? v : 0) - 1))}><Minus size={16}/></Button>
         <input id="progress" type="number" min={0} max={entry.total} required autoFocus value={value} onChange={event => setValue(Number(event.target.value))}/>
         <Button type="button" aria-label="Increase progress" onClick={() => setValue(v => Math.min(entry.total, (Number.isFinite(v) ? v : 0) + 1))}><Plus size={16}/></Button></div>
-      <div className="sheet-progress"><Rail value={percent}/><p><strong>{clamped}</strong> of {entry.total} {unit(entry.type)}</p></div>
+      <div className="sheet-progress"><Rail value={percent}/><p><strong><Counter value={clamped}/></strong> of {entry.total} {unit(entry.type)}</p></div>
       <Button variant="primary" type="submit" className="sheet-submit">Save progress</Button>
     </form>
   </Dialog>;

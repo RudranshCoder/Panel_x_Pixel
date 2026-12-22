@@ -22,7 +22,7 @@ function parseScore(value: string) {
 }
 
 function totalLabel(type: MediaType) {
-  return type === "anime" ? "Total episodes" : type === "manga" ? "Total chapters" : "Total pages or chapters";
+  return type === "anime" ? "Total episodes" : type === "manga" || type === "manhua" ? "Total chapters" : "Total pages or chapters";
 }
 
 type ReferencePayload = {
@@ -83,14 +83,14 @@ export function EntryEditor({ entry, onDelete }: { entry: Entry; onDelete: () =>
 
   async function fetchReference() {
     const query = lookupTitle.trim();
-    if (!query) { setMessage("Enter a title to look up."); return; }
+    if (!query) { setMessage("Enter a title to look up"); return; }
     setFetching(true);
     setMessage("");
     try {
       const response = await fetch(`/api/reference?title=${encodeURIComponent(query)}&type=${entry.type}`);
       const payload = await response.json() as { ok?: boolean; source?: string; reference?: ReferencePayload; error?: string };
       if (!response.ok || !payload.ok || !payload.reference) {
-        setMessage(payload.error ?? "No match found.");
+        setMessage(payload.error ?? "No match found");
         return;
       }
       const ref = payload.reference;
@@ -108,7 +108,7 @@ export function EntryEditor({ entry, onDelete }: { entry: Entry; onDelete: () =>
       if (ref.year) setYear(String(ref.year));
       setSaved(false);
       setMessage(payload.source === "anilist"
-        ? "Filled from AniList — the metadata source Senpwai uses."
+        ? "Filled from AniList — the metadata source Senpwai uses"
         : "Filled from the local catalog. The live lookup was unreachable.");
     } catch {
       setMessage("Could not reach the reference service. Try again or fill the fields by hand.");
@@ -120,7 +120,7 @@ export function EntryEditor({ entry, onDelete }: { entry: Entry; onDelete: () =>
   function readImageFile(file: File | undefined, apply: (value: string) => void, target: "photo" | "panel") {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setMessage(target === "panel" ? "Choose an image file for the manga panel." : "Choose an image file for the photo.");
+      setMessage(target === "panel" ? "Choose an image file for the manga panel" : "Choose an image file for the photo");
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
@@ -188,13 +188,13 @@ export function EntryEditor({ entry, onDelete }: { entry: Entry; onDelete: () =>
     <p className="reference-note full">Title search. senpwai.com has no public data API; Senpwai reads anime data from AniList, so this lookup asks AniList from the app server and falls back to the local catalog when offline.</p>
     {message && <p className="notice full" role="status">{message}</p>}
 
-    <label className="field-label">{entry.type === "anime" ? "Anime" : entry.type === "manga" ? "Manga" : "Manhwa"} name<input value={title} onChange={event => { setTitle(event.target.value); setSaved(false); }} required maxLength={100}/></label>
+    <label className="field-label">{entry.type === "anime" ? "Anime" : entry.type === "manga" ? "Manga" : entry.type === "manhua" ? "Manhua" : "Manhwa"} name<input value={title} onChange={event => { setTitle(event.target.value); setSaved(false); }} required maxLength={100}/></label>
     <label className="field-label">Status<select value={status} onChange={event => onStatusChange(event.target.value as Status)}>{statusList.map(value => <option key={value} value={value}>{statusLabels[value]}</option>)}</select></label>
 
     <label className="field-label">{totalText}<input type="number" min={1} max={100000} value={total} onChange={event => onTotalChange(event.target.value)} required/></label>
     <label className="field-label">{seasonText}<input type="number" min={0} max={200} value={seasons} onChange={event => { setSeasons(event.target.value); setSaved(false); }} placeholder="0"/></label>
 
-    <label className="field-label">{unitSingular(entry.type)[0].toUpperCase() + unitSingular(entry.type).slice(1)} completed<input type="number" min={0} value={progress} onChange={event => { setProgress(event.target.value); setSaved(false); }} required/></label>
+    <label className="field-label">{unitSingular(entry.type)[0].toUpperCase() + unitSingular(entry.type).slice(1)}s completed<input type="number" min={0} value={progress} onChange={event => { setProgress(event.target.value); setSaved(false); }} required/></label>
     <label className="field-label">Release year<input type="number" min={1900} max={2200} value={year} onChange={event => { setYear(event.target.value); setSaved(false); }} required/></label>
     <label className="field-label">Score (1–10)<input type="number" min={1} max={10} step={1} value={score} onChange={event => { setScore(event.target.value); setSaved(false); }} placeholder="Not rated"/></label>
 
@@ -240,7 +240,7 @@ export function EntryEditor({ entry, onDelete }: { entry: Entry; onDelete: () =>
     <div className="form-actions full">
       <Button variant="primary" type="submit">Save changes</Button>
       <Button type="button" onClick={onDelete}><Trash2 size={14}/> Delete title</Button>
-      {saved && <span role="status" className="notice">Changes saved locally.</span>}
+      {saved && <span role="status" className="notice">Changes saved locally</span>}
     </div>
   </form>;
 }

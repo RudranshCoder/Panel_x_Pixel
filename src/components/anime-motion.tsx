@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import { animate, createTimeline, cubicBezier, stagger } from "animejs";
 import { Plus } from "lucide-react";
 import { useDemoStore } from "@/lib/demo-store";
@@ -50,22 +50,19 @@ export function useReveal(scope: RefObject<HTMLElement | null>, key?: unknown) {
     if (!root) return;
     const elements = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (!elements.length) return;
-    const small = isPhone();
     const clear = () => elements.forEach(element => { element.style.opacity = ""; element.style.transform = ""; element.style.willChange = ""; });
     if (reduced || isHidden()) { clear(); return; }
-    const step = small ? 55 : 84;
-    const start = small ? 30 : 70;
-    const duration = small ? 800 : 1200;
+    const home = root.classList.contains("page-dashboard");
+    const step = home ? 64 : 48;
+    const start = home ? 40 : 32;
+    const duration = home ? 680 : 480;
     elements.forEach(element => { element.style.willChange = "opacity, transform"; });
     const timeline = createTimeline({ defaults: { ease: EASE_OUT } });
     elements.forEach((element, index) => {
-      const head = element.classList.contains("page-head");
-      const hero = element.classList.contains("hero");
-      const distance = small ? 16 : head ? 48 : hero ? 36 : 26;
       timeline.add(element, {
         opacity: [0, 1],
-        y: [distance, 0],
-        duration: small ? duration : head ? 1300 : duration,
+        y: [home ? 18 : 12, 0],
+        duration,
       }, start + index * step);
     });
     const fallback = window.setTimeout(clear, start + elements.length * step + duration + 500);
@@ -88,16 +85,15 @@ export function useStagger(scope: RefObject<HTMLElement | null>, key: unknown, s
     if (first.current) { first.current = false; return; }
     const elements = onlyNew && previous ? all.filter(element => !previous.has(idOf(element))) : all;
     if (reduced || isHidden() || !elements.length) return;
-    const small = isPhone();
     const clear = () => elements.forEach(element => { element.style.opacity = ""; element.style.transform = ""; });
     const animation = animate(elements, {
       opacity: [0, 1],
-      y: [small ? 14 : 22, 0],
-      duration: small ? 640 : 900,
-      delay: stagger(small ? 32 : 46, { start: 20 }),
+      y: [12, 0],
+      duration: 480,
+      delay: stagger(48, { start: 32 }),
       ease: EASE_OUT,
     });
-    const fallback = window.setTimeout(clear, 200 + elements.length * 50 + 1100);
+    const fallback = window.setTimeout(clear, 200 + elements.length * 48 + 600);
     return () => { window.clearTimeout(fallback); animation.pause(); clear(); };
   }, [scope, key, reduced, selector, onlyNew]);
 }
@@ -107,7 +103,7 @@ export function usePointerSheen(scope: RefObject<HTMLElement | null>, key?: unkn
   const reduced = useReduced();
   useEffect(() => {
     const root = scope.current;
-    if (!root || reduced) return;
+    if (!root || reduced || root.classList.contains("page-dashboard")) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     type Glow = { x: number; y: number; o: number };
     const states = new WeakMap<HTMLElement, Glow>();
@@ -196,22 +192,49 @@ export function RouteSweep({ trigger }: { trigger: string }) {
 
 export function Counter({ value, decimals = 0, pad = 0, className }: { value: number; decimals?: number; pad?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(0);
+  const [initial] = useState(() => formatNumber(value, decimals, pad));
   const reduced = useReduced();
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const write = (next: number) => { element.textContent = formatNumber(next, decimals, pad); };
-    if (reduced || isHidden()) { write(value); return; }
-    write(0);
-    const state = { value: 0 };
+    const from = shown.current;
+    const write = (next: number) => { shown.current = next; element.textContent = formatNumber(next, decimals, pad); };
+    if (reduced || isHidden() || from === value) { shown.current = value; element.textContent = formatNumber(value, decimals, pad); return; }
+    write(from);
+    const state = { value: from };
+    const duration = from === 0 ? 1400 : 800;
     const animation = animate(state, {
-      value, duration: 1600, ease: EASE_OUT,
-      onUpdate: () => write(state.value), onComplete: () => write(value),
+      value, duration, ease: EASE_OUT,
+      onUpdate: () => write(state.value),
+      onComplete: () => { shown.current = value; element.textContent = formatNumber(value, decimals, pad); },
     });
-    const fallback = window.setTimeout(() => write(value), 2000);
-    return () => { window.clearTimeout(fallback); animation.pause(); write(value); };
+    const fallback = window.setTimeout(() => { shown.current = value; element.textContent = formatNumber(value, decimals, pad); }, duration + 350);
+    return () => { window.clearTimeout(fallback); animation.pause(); };
   }, [value, decimals, pad, reduced]);
-  return <span ref={ref} className={className}>{formatNumber(value, decimals, pad)}</span>;
+  return <span ref={ref} className={className}>{initial}</span>;
+}
+
+/* Word-by-word swap for changing titles: each word rises into place with a short stagger. */
+export function WordSwap({ text, className }: { text: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const reduced = useReduced();
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || reduced || isHidden()) return;
+    const words = Array.from(root.querySelectorAll<HTMLElement>(".word-swap-word"));
+    if (!words.length) return;
+    const clear = () => words.forEach(word => { word.style.opacity = ""; word.style.transform = ""; word.style.willChange = ""; });
+    words.forEach(word => { word.style.opacity = "0"; word.style.willChange = "opacity, transform"; });
+    const animation = animate(words, {
+      opacity: [0, 1], y: ["0.55em", "0em"], duration: 560,
+      delay: stagger(38, { start: 24 }), ease: EASE_OUT, onComplete: clear,
+    });
+    const fallback = window.setTimeout(clear, 24 + words.length * 38 + 720);
+    return () => { window.clearTimeout(fallback); animation.pause(); clear(); };
+  }, [text, reduced]);
+  const words = text.split(/\s+/).filter(Boolean);
+  return <span ref={ref} className={className}>{words.map((word, index) => <Fragment key={`${text}-${index}`}><span className="word-swap-word">{word}</span>{index < words.length - 1 ? " " : null}</Fragment>)}</span>;
 }
 
 export function Rail({ value, className }: { value: number; className?: string }) {
@@ -347,23 +370,11 @@ export function ProgressDial({ value, size = 34, label, onClick }: { value: numb
     return () => { window.clearTimeout(fallback); animation.pause(); element.setAttribute("stroke-dashoffset", String(targetOffset)); };
   }, [clamped, circumference, reduced]);
   return <button type="button" className="dial" style={{ width: size, height: size }} aria-label={label} title="Update progress" onClick={onClick}>
-    <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+    <svg className="dial-ring" viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
       <circle className="dial-track" cx={center} cy={center} r={radius} strokeWidth={stroke}/>
       <circle ref={circle} className="dial-arc" cx={center} cy={center} r={radius} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference * (1 - clamped)}/>
     </svg>
-    <Plus size={Math.round(size * .4)} strokeWidth={1.8} className="dial-plus" aria-hidden="true"/>
+    <Plus size={16} strokeWidth={1.5} className="dial-plus" aria-hidden="true"/>
   </button>;
 }
 
-export function Marquee({ items, duration = 36000 }: { items: string[]; duration?: number }) {
-  const track = useRef<HTMLDivElement>(null);
-  const reduced = useReduced();
-  useEffect(() => {
-    const element = track.current;
-    if (!element || reduced || isHidden()) return;
-    const animation = animate(element, { x: ["0%", "-50%"], duration, ease: "linear", loop: true });
-    return () => { animation.pause(); };
-  }, [duration, reduced]);
-  const group = (hidden: boolean) => <div className="ticker-group" aria-hidden={hidden || undefined}>{items.map((item, index) => <span className="ticker-item" key={index}>{item}</span>)}</div>;
-  return <div className="ticker-track" ref={track}>{group(false)}{group(true)}</div>;
-}

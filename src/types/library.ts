@@ -1,4 +1,4 @@
-export type MediaType = "anime" | "manga" | "manhwa";
+export type MediaType = "anime" | "manga" | "manhwa" | "manhua";
 export type Status = "planned" | "in_progress" | "completed" | "on_hold" | "dropped";
 export type Artwork = "sunset" | "winter" | "city" | "forest" | "moon" | "sea";
 export interface Entry {

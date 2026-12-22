@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { useDemoStore } from "@/lib/demo-store";
+import { Counter } from "./anime-motion";
 import { Dialog } from "./ui";
 
 const pages = [
@@ -10,6 +11,7 @@ const pages = [
   { href: "/anime", label: "Anime library" },
   { href: "/manga", label: "Manga library" },
   { href: "/manhwa", label: "Manhwa library" },
+  { href: "/manhua", label: "Manhua library" },
   { href: "/statistics", label: "Statistics" },
   { href: "/settings", label: "Settings" },
 ];
@@ -27,15 +29,15 @@ export function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenCha
     {titles.length > 0 && <div className="palette-group">
       <span className="palette-label">{q ? "Titles" : "In your archive"}</span>
       <ul>{titles.map(entry => <li key={entry.id}><Link href={`/title/${entry.id}`} className="palette-item" onClick={close}>
-        <span className="palette-main"><strong>{entry.title}</strong><small>{entry.type} · {entry.year} · {entry.progress} / {entry.total}</small></span>
-        <ArrowRight size={15}/>
+        <span className="palette-main"><strong>{entry.title}</strong><small>{entry.type} · {entry.year} · <Counter key={`p-${entry.id}`} value={entry.progress}/> / {entry.total}</small></span>
+        <ArrowRight size={16} strokeWidth={1.5}/>
       </Link></li>)}</ul>
     </div>}
     {matchedPages.length > 0 && <div className="palette-group">
       <span className="palette-label">Pages</span>
       <ul>{matchedPages.map(page => <li key={page.href}><Link href={page.href} className="palette-item" onClick={close}>
         <span className="palette-main"><strong>{page.label}</strong></span>
-        <ArrowRight size={15}/>
+        <ArrowRight size={16} strokeWidth={1.5}/>
       </Link></li>)}</ul>
     </div>}
     {!titles.length && !matchedPages.length && <p className="palette-empty">No titles or pages match “{query.trim()}”.</p>}
